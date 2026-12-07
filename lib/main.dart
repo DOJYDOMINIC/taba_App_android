@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:firebase_core/firebase_core.dart';
@@ -14,7 +15,19 @@ import 'controller/controllers.dart';
 
 main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: FirebaseOptions(apiKey: "REMOVED", appId: "1:154736769246:web:fb38aca79258fa98d4aa4f", messagingSenderId: "154736769246", projectId: "taba-7597c"));
+  // Android reads its Firebase config from android/app/google-services.json (not in git).
+  // Web: pass the config at build time, e.g.
+  // flutter build web --dart-define=FIREBASE_WEB_API_KEY=... --dart-define=FIREBASE_WEB_APP_ID=...
+  await Firebase.initializeApp(
+    options: kIsWeb
+        ? const FirebaseOptions(
+            apiKey: String.fromEnvironment('FIREBASE_WEB_API_KEY'),
+            appId: String.fromEnvironment('FIREBASE_WEB_APP_ID'),
+            messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+            projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+          )
+        : null,
+  );
   // await FirebaseApi().initNotifications();
   await Hive.initFlutter(); // Initialize Hive
   final SharedPreferences prefs = await SharedPreferences.getInstance();
